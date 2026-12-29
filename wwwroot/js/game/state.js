@@ -104,27 +104,35 @@ export class Game {
     this.hud.setScore(this.score);
   }
 
-  // ray：世界座標射線；weapon 決定命中範圍與分數倍率；回傳是否命中
+  // 即時命中武器：ray 為世界座標射線；pierce 的武器會貫穿射線上所有鴨子
   shoot(ray, weapon) {
     if (this.paused || this.state !== 'wave') return false;
-
-    const target = this.wave
+    const targets = this.wave
       .filter((d) => d.alive && d.hitTest(ray, weapon.hitRadius))
-      .sort((a, b) => a.pos.distanceToSquared(ray.origin) - b.pos.distanceToSquared(ray.origin))[0];
-    if (target) {
-      target.shoot();
-      this.hits++;
-      this.tally[target.tallyIndex] = 'hit';
-      this.hud.setTally(this.tally);
-      this.hud.hitMarker();
-      this.addScore(Math.round((GAME.baseScore * this.round + this.combo * GAME.comboBonus) * weapon.scoreMult));
-      this.combo++;
-    } else {
-      this.combo = 0;
-    }
+      .sort((a, b) => a.pos.distanceToSquared(ray.origin) - b.pos.distanceToSquared(ray.origin));
+    if (!targets.length) { this.miss(); return false; }
+    const hits = weapon.pierce ? targets : targets.slice(0, 1);
+    for (const d of hits) this.hitDuck(d, weapon);
+    if (hits.length > 1) this.hud.banner(`貫穿 ×${hits.length}！`, 1.4, 'big');
+    return true;
+  }
 
-    if (this.wave.every((d) => !d.alive)) this.endWave();
-    return !!target;
+  // 命中一隻鴨（子彈或投擲物）
+  hitDuck(duck, weapon) {
+    if (!duck.alive || !this.wave.includes(duck)) return false;
+    duck.shoot();
+    this.hits++;
+    this.tally[duck.tallyIndex] = 'hit';
+    this.hud.setTally(this.tally);
+    this.hud.hitMarker();
+    this.addScore(Math.round((GAME.baseScore * this.round + this.combo * GAME.comboBonus) * weapon.scoreMult));
+    this.combo++;
+    if (this.state === 'wave' && this.wave.every((d) => !d.alive)) this.endWave();
+    return true;
+  }
+
+  miss() {
+    this.combo = 0;
   }
 
   togglePause() {

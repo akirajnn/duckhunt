@@ -10,6 +10,7 @@ import { createEffects } from './game/effects.js';
 import { createAudio } from './game/audio.js';
 import { createHud } from './game/hud.js';
 import { createShooter } from './game/shooter.js';
+import { createProjectiles } from './game/projectiles.js';
 import { Game } from './game/state.js';
 
 const canvas = document.getElementById('scene');
@@ -45,7 +46,8 @@ const hud = createHud();
 const audio = createAudio();
 const effects = createEffects(scene);
 const game = new Game({ scene, hud, audio, effects });
-const shooter = createShooter({ canvas, camera, hud, game, audio });
+const projectiles = createProjectiles({ scene, game, effects, audio });
+const shooter = createShooter({ canvas, camera, hud, game, audio, projectiles });
 
 // ?photo：隱藏介面，只欣賞風景
 if (new URLSearchParams(location.search).has('photo')) {
@@ -99,6 +101,7 @@ renderer.setAnimationLoop((now) => {
   atmosphere.update(dt, elapsed);
   effects.update(dt);
   game.update(dt, elapsed);
+  if (!game.paused) projectiles.update(dt);
 
   // 輕微呼吸晃動 + 開槍後座力
   const recoil = shooter.update(dt);

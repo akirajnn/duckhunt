@@ -72,6 +72,7 @@ export function createAudio() {
         revolver: { dur: 0.35, lp: [8000, 900], decay: 0.26, thump: 190, vol: 0.85, echo: 0.22 },
         shotgun: { dur: 0.6, lp: [4500, 240], decay: 0.52, thump: 100, vol: 1.0, echo: 0.3 },
         thompson: { dur: 0.16, lp: [6500, 1300], decay: 0.1, thump: 160, vol: 0.5, echo: 0.1 },
+        barrett: { dur: 1.2, lp: [7000, 160], decay: 0.95, thump: 70, vol: 1.2, echo: 0.42 },
       }[kind] || {};
       const t = ctx.currentTime;
       const src = ctx.createBufferSource();
@@ -92,6 +93,25 @@ export function createAudio() {
       fb.connect(master);
       src.start(t);
       tone('sine', P.thump, t, P.decay * 0.55, P.vol * 0.9, 40);
+    },
+
+    // 投擲的破風聲：帶通雜訊由高到低掃過；飛鏢多一點金屬感
+    whoosh(kind) {
+      if (!ensure()) return;
+      const t = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = cachedNoise(0.4);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.5;
+      const [f0, f1] = kind === 'stone' ? [900, 250] : kind === 'shuriken' ? [4200, 1500] : [3000, 900];
+      bp.frequency.setValueAtTime(f0, t);
+      bp.frequency.exponentialRampToValueAtTime(f1, t + 0.3);
+      const g = ctx.createGain();
+      env(g, t, 0.03, kind === 'stone' ? 0.35 : 0.25, 0.3);
+      src.connect(bp).connect(g).connect(master);
+      src.start(t);
+      if (kind === 'shuriken') tone('sine', 5200, t, 0.15, 0.025, 4800);
     },
 
     // 機械聲：開槍機、塞彈、泵動、彈匣、空膛
@@ -122,6 +142,9 @@ export function createAudio() {
         case 'magin': tick(0, 700, 0.16); rattle(0, 0.06, 1800, 0.1); break;
         case 'bolt': rattle(0, 0.07, 2000, 0.14); tick(0.09, 1400, 0.14); break;
         case 'swap': rattle(0, 0.12, 700, 0.08); break;
+        case 'draw': rattle(0, 0.15, 3200, 0.07); tick(0.12, 2600, 0.05, 0.02); break;
+        case 'pickup': rattle(0, 0.18, 600, 0.16); rattle(0.08, 0.1, 1100, 0.1); break;
+        case 'thud': tone('sine', 220, t, 0.08, 0.3, 90); rattle(0, 0.05, 900, 0.15); break;
       }
     },
 

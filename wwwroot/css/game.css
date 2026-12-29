@@ -65,7 +65,7 @@ canvas#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: 
 
 /* 武器與彈藥 */
 .weapon-panel { align-items: stretch; gap: 14px; pointer-events: auto; }
-#weapon-slots { display: flex; flex-direction: column; gap: 3px; }
+#weapon-slots { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 4px; align-content: center; }
 #weapon-slots button {
   font-family: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 0; border-radius: 6px;
   padding: 2px 8px 2px 4px; text-align: left; display: flex; align-items: center; gap: 6px; cursor: pointer; opacity: 0.55;
@@ -87,6 +87,15 @@ canvas#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: 
   width: 8px; height: 22px; border-radius: 4px 4px 1px 1px;
   background: linear-gradient(to bottom, #8a6a3a 0 35%, #d8b04a 35% 100%); box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.2);
 }
+.style-kunai i {
+  width: 6px; height: 30px; clip-path: polygon(50% 0, 100% 35%, 70% 40%, 70% 85%, 100% 100%, 0 100%, 30% 85%, 30% 40%, 0 35%);
+  background: linear-gradient(to bottom, #9aa0a8 0 40%, #7a1e1e 40% 100%);
+}
+.style-shuriken i {
+  width: 18px; height: 18px; background: #a8adb6;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.style-stone i { width: 20px; height: 16px; background: #8a857c; border-radius: 45% 55% 40% 60%; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.2); }
 .style-bar .bar { display: block; width: 150px; height: 12px; border-radius: 6px; background: #e0d2bf; overflow: hidden; }
 .style-bar .bar span { display: block; height: 100%; background: linear-gradient(90deg, #c9a24a, #e0b84a); transition: width 0.08s; }
 #ammo-hint { font-size: 12px; min-height: 14px; color: var(--rust); letter-spacing: 0.08em; }
