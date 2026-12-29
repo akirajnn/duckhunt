@@ -41,7 +41,7 @@ export const WEAPONS = [
   },
   {
     id: 'barrett', name: '巴雷特狙擊槍', short: '巴雷特', build: buildBarrett,
-    capacity: 10, auto: false, cooldown: 0.7, hitRadius: 1.0, spread: 0, scoreMult: 1.2, pierce: true,
+    capacity: 10, auto: false, cooldown: 0.7, hitRadius: 1.0, spread: 0, scoreMult: 1.2, pierce: true, scope: 4,
     reloadTime: 2.6, pos: [0.27, -0.25, -0.78], kickBack: 0.16, kickRot: 0.45, camKick: 2.2, reloadRoll: 0.4,
     ammoStyle: 'bullet',
     fireEvents: [{ at: 0.25, eject: 1, casing: 'bullet' }],
@@ -75,6 +75,8 @@ export const WEAPONS = [
 
 const UP = new THREE.Vector3(0, 1, 0);
 const tmpV = new THREE.Vector3();
+const tmpV2 = new THREE.Vector3();
+const tmpV3 = new THREE.Vector3();
 const tmpM = new THREE.Matrix4();
 const tmpQ = new THREE.Quaternion();
 const tmpE = new THREE.Euler();
@@ -115,6 +117,7 @@ export function createArsenal({ camera, audio, hud }) {
   let flashT = 0;
   let queued = 0; // 半自動武器的按鍵緩衝時間
   let held = false;
+  let scopeK = 0; // 瞄準鏡開啟程度 0~1
   const casings = [];
   const pose = { pos: new THREE.Vector3(), q: new THREE.Quaternion() };
   holder.position.set(...WEAPONS[cur].pos);
@@ -213,6 +216,8 @@ export function createArsenal({ camera, audio, hud }) {
   return {
     root,
     get weapon() { return weapon(); },
+    get busy() { return !!reload || !!swap; },
+    setScope(k) { scopeK = k; },
     select,
     cycle(dir) { select(((swap ? swap.to : cur) + dir + WEAPONS.length) % WEAPONS.length); },
     reload: startReload,
@@ -299,6 +304,13 @@ export function createArsenal({ camera, audio, hud }) {
       pose.pos.x += ndc.x * 0.08 + Math.sin(t * 1.1) * 0.003 - tilt * 0.04;
       pose.pos.y += ndc.y * 0.05 + Math.sin(t * 2.2) * 0.003 - tilt * 0.03 - drop * 0.35;
       pose.pos.z += kick * ww.kickBack;
+      // 開鏡：槍舉到畫面中央貼近眼睛，接著由瞄準鏡畫面取代
+      if (scopeK > 0) {
+        const ads = ease(Math.min(scopeK * 2, 1));
+        pose.pos.lerp(tmpV2.set(0, -0.09, -0.32), ads);
+        aim.lerp(tmpV3.set(0, -0.09, -30), ads);
+      }
+      holder.visible = scopeK < 0.55;
       tmpM.lookAt(pose.pos, aim, UP);
       pose.q.setFromRotationMatrix(tmpM);
       tmpE.set(kick * ww.kickRot + (ww.auto ? (Math.random() - 0.5) * kick * 0.04 : 0), 0, ww.reloadRoll * tilt + drop * 0.6);

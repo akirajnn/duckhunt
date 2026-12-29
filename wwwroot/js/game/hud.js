@@ -1,6 +1,7 @@
 import { GAME } from '../config.js';
 
 const $ = (id) => document.getElementById(id);
+const THREE_clamp = (v) => Math.min(Math.max(v, 0), 1);
 
 export function createHud() {
   const el = {
@@ -9,7 +10,7 @@ export function createHud() {
     flash: $('flash'), crosshair: $('crosshair'),
     title: $('screen-title'), pause: $('screen-pause'), over: $('screen-over'),
     finalScore: $('final-score'), finalRound: $('final-round'), newBest: $('new-best'),
-    hud: $('hud'), mute: $('btn-mute'),
+    hud: $('hud'), mute: $('btn-mute'), scope: $('scope'), scopeMag: $('scope-mag'),
     slots: $('weapon-slots'), ammoPanel: $('ammo-panel'), weaponName: $('weapon-name'),
     ammoIcons: $('ammo-icons'), ammoCount: $('ammo-count'), ammoHint: $('ammo-hint'),
   };
@@ -97,6 +98,14 @@ export function createHud() {
       el.crosshair.classList.remove('hit');
       void el.crosshair.offsetWidth;
       el.crosshair.classList.add('hit');
+    },
+    // 瞄準鏡畫面：k 為開鏡程度，mag 為倍率
+    setScope(k, mag) {
+      const o = THREE_clamp((k - 0.45) / 0.55);
+      el.scope.style.opacity = o;
+      el.scope.style.setProperty('--lens', `${1.25 - 0.25 * o}`);
+      el.scopeMag.textContent = mag ? `${mag}×` : '';
+      el.crosshair.classList.toggle('scoped', k > 0.45);
     },
     moveCrosshair(x, y) { el.crosshair.style.transform = `translate(${x}px, ${y}px)`; },
     show(screen) {

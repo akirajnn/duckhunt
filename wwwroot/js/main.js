@@ -69,12 +69,19 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && !game.paused && !['title', 'over'].includes(game.state)) game.togglePause();
 });
 
+// 未放大時的鏡頭，用來把瞄準鏡的瞄準點換算成方向
+const baseCam = new THREE.PerspectiveCamera();
+let baseFov = WORLD.camera.fov;
+const scopeDir = new THREE.Vector3();
+const scopeTarget = new THREE.Vector3();
+
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // 直式螢幕加大視角，確保湖面範圍都看得到
-  camera.fov = w / h < 1 ? 75 : WORLD.camera.fov;
+  baseFov = w / h < 1 ? 75 : WORLD.camera.fov;
+  camera.fov = baseFov;
   camera.updateProjectionMatrix();
   // 窄螢幕縮小鴨子的水平活動範圍，避免飛出畫面
   const half = THREE.MathUtils.clamp(30 * Math.min(w / h / 1.6, 1), 10, 30);
@@ -111,6 +118,25 @@ renderer.setAnimationLoop((now) => {
     camBase.z + recoil * 0.25,
   );
   lookAt.copy(camTarget).add({ x: Math.sin(elapsed * 0.3) * 0.08, y: recoil * 0.9, z: 0 });
+
+  // 瞄準鏡：視角轉向瞄準點，FOV 依倍率縮小
+  const sc = shooter.scope;
+  const zoom = sc.k * sc.k * (3 - 2 * sc.k);
+  const mag = 1 + ((shooter.arsenal.weapon.scope || 4) - 1) * zoom;
+  const fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(baseFov / 2)) / mag));
+  if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  if (zoom > 0) {
+    baseCam.fov = baseFov;
+    baseCam.aspect = camera.aspect;
+    baseCam.position.copy(camera.position);
+    baseCam.lookAt(lookAt);
+    baseCam.updateProjectionMatrix();
+    baseCam.updateMatrixWorld();
+    scopeDir.set(sc.view.x, sc.view.y, 0.5).unproject(baseCam).sub(baseCam.position).normalize();
+    scopeTarget.copy(camera.position).addScaledVector(scopeDir, 40);
+    scopeTarget.y += recoil * 0.9;
+    lookAt.lerp(scopeTarget, zoom);
+  }
   camera.lookAt(lookAt);
 
   renderer.render(scene, camera);

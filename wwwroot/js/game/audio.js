@@ -142,6 +142,7 @@ export function createAudio() {
         case 'magin': tick(0, 700, 0.16); rattle(0, 0.06, 1800, 0.1); break;
         case 'bolt': rattle(0, 0.07, 2000, 0.14); tick(0.09, 1400, 0.14); break;
         case 'swap': rattle(0, 0.12, 700, 0.08); break;
+        case 'scope': rattle(0, 0.06, 2400, 0.05); tick(0.03, 1600, 0.04, 0.015); break;
         case 'draw': rattle(0, 0.15, 3200, 0.07); tick(0.12, 2600, 0.05, 0.02); break;
         case 'pickup': rattle(0, 0.18, 600, 0.16); rattle(0.08, 0.1, 1100, 0.1); break;
         case 'thud': tone('sine', 220, t, 0.08, 0.3, 90); rattle(0, 0.05, 900, 0.15); break;
