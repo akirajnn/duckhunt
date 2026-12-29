@@ -67,3 +67,7 @@ dotnet run
 - `wwwroot/js/game/weapons/`：武器定義與彈藥邏輯（`index.js`）、槍枝模型（`guns.js`）、投擲武器（`throwables.js`）、雙手模型與握持錨點（`hands.js`）
 - `wwwroot/js/game/projectiles.js`：投擲物飛行、重力與碰撞
 - `wwwroot/js/game/`：鴨子模型與行為、遊戲狀態機、射擊輸入、HUD、音效、粒子特效、最高分儲存
+
+## 下個版本
+
+下個版本預計加入兩人同時遊玩（電腦滑鼠＋手機陀螺儀控制器），規劃見 [ROADMAP.md](ROADMAP.md)。
