@@ -1,0 +1,179 @@
+import { GAME } from '../config.js';
+import { Duck } from './duck.js';
+import { loadBest, saveBest } from './storage.js';
+
+// 遊戲狀態機：title → intro → wave ⇄ waveEnd → roundEnd → (intro | over)
+export class Game {
+  constructor({ scene, hud, audio, effects }) {
+    Object.assign(this, { scene, hud, audio, effects });
+    this.state = 'title';
+    this.paused = false;
+    this.ducks = [];
+    this.best = loadBest();
+    hud.setBest(this.best);
+    hud.show(hud.el.title);
+  }
+
+  start() {
+    this.audio.unlock();
+    this.clearDucks();
+    this.score = 0;
+    this.round = 1;
+    this.combo = 0;
+    this.hud.setScore(0);
+    this.hud.show(null);
+    this.paused = false;
+    this.beginRound();
+  }
+
+  beginRound() {
+    this.spawned = 0;
+    this.hits = 0;
+    this.tally = [];
+    this.need = GAME.passThreshold(this.round);
+    this.hud.setRound(this.round, this.need);
+    this.hud.setTally(this.tally);
+    this.hud.setShells(GAME.shotsPerWave);
+    this.hud.banner(`第 ${this.round} 回合`, 2, 'big');
+    this.audio.jingle('start');
+    this.setState('intro', 2.2);
+  }
+
+  setState(state, timer = 0) {
+    this.state = state;
+    this.timer = timer;
+  }
+
+  startWave() {
+    const remaining = GAME.ducksPerRound - this.spawned;
+    const count = remaining >= 2 && Math.random() < GAME.doubleChance(this.round) ? 2 : 1;
+    this.wave = [];
+    for (let i = 0; i < count; i++) {
+      const d = new Duck(this.scene, GAME.duckSpeed(this.round), this.effects, this.audio);
+      d.tallyIndex = this.spawned++;
+      this.tally[d.tallyIndex] = 'active';
+      this.wave.push(d);
+      this.ducks.push(d);
+    }
+    this.shots = GAME.shotsPerWave;
+    this.hud.setShells(this.shots);
+    this.hud.setTally(this.tally);
+    this.audio.click();
+    this.setState('wave', GAME.waveTimeout(this.round));
+  }
+
+  endWave() {
+    let escaped = false;
+    for (const d of this.wave) {
+      if (d.alive) { d.escape(); escaped = true; }
+      if (this.tally[d.tallyIndex] === 'active') this.tally[d.tallyIndex] = 'miss';
+    }
+    if (escaped) this.hud.banner('飛走了！', 1.4);
+    this.hud.setTally(this.tally);
+    this.setState('waveEnd', escaped ? 2 : 1.4);
+  }
+
+  endRound() {
+    const perfect = this.hits === GAME.ducksPerRound;
+    if (this.hits >= this.need) {
+      if (perfect) {
+        const bonus = 10000 * this.round;
+        this.addScore(bonus);
+        this.hud.banner(`完美！+${bonus.toLocaleString('en-GB')}`, 2.4, 'big');
+        this.audio.jingle('perfect');
+      } else {
+        this.hud.banner(`過關！ ${this.hits} / ${GAME.ducksPerRound}`, 2.2, 'big');
+        this.audio.jingle('pass');
+      }
+      this.round++;
+      this.setState('roundEnd', 2.6);
+    } else {
+      this.gameOver();
+    }
+  }
+
+  gameOver() {
+    this.audio.jingle('fail');
+    const isBest = this.score > this.best;
+    if (isBest) { this.best = this.score; saveBest(this.best); this.hud.setBest(this.best); }
+    this.hud.el.finalScore.textContent = this.score.toLocaleString('en-GB');
+    this.hud.el.finalRound.textContent = this.round;
+    this.hud.el.newBest.hidden = !isBest;
+    this.hud.show(this.hud.el.over);
+    this.setState('over');
+  }
+
+  addScore(n) {
+    this.score += n;
+    this.hud.setScore(this.score);
+  }
+
+  // ray：世界座標射線；回傳是否命中
+  shoot(ray) {
+    if (this.paused || this.state !== 'wave' || this.shots <= 0) return false;
+    this.shots--;
+    this.hud.setShells(this.shots);
+    this.audio.shot();
+    this.hud.muzzleFlash();
+
+    const target = this.wave
+      .filter((d) => d.alive && d.hitTest(ray))
+      .sort((a, b) => a.pos.distanceToSquared(ray.origin) - b.pos.distanceToSquared(ray.origin))[0];
+    if (target) {
+      target.shoot();
+      this.hits++;
+      this.tally[target.tallyIndex] = 'hit';
+      this.hud.setTally(this.tally);
+      this.hud.hitMarker();
+      this.addScore(GAME.baseScore * this.round + this.combo * GAME.comboBonus);
+      this.combo++;
+    } else {
+      this.combo = 0;
+    }
+
+    if (this.wave.every((d) => !d.alive)) this.endWave();
+    else if (this.shots === 0) this.endWave();
+    return !!target;
+  }
+
+  togglePause() {
+    if (['title', 'over'].includes(this.state)) return;
+    this.paused = !this.paused;
+    this.hud.show(this.paused ? this.hud.el.pause : null);
+  }
+
+  clearDucks() {
+    for (const d of this.ducks) d.dispose();
+    this.ducks = [];
+    this.wave = [];
+  }
+
+  update(dt, time) {
+    if (this.paused) return;
+    for (let i = this.ducks.length - 1; i >= 0; i--) {
+      const d = this.ducks[i];
+      d.update(dt, time);
+      if (d.state === 'gone') { d.dispose(); this.ducks.splice(i, 1); }
+    }
+
+    if (this.state === 'title' || this.state === 'over') return;
+    this.timer -= dt;
+    switch (this.state) {
+      case 'intro':
+        if (this.timer <= 0) this.startWave();
+        break;
+      case 'wave':
+        if (this.timer <= 0) this.endWave();
+        break;
+      case 'waveEnd':
+        if (this.timer <= 0) {
+          if (this.spawned < GAME.ducksPerRound) this.startWave();
+          else this.endRound();
+        }
+        break;
+      case 'roundEnd':
+        if (this.timer <= 0) this.beginRound();
+        break;
+    }
+  }
+}

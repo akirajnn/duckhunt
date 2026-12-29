@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>湖畔獵鴨 · Autumn at the Lake</title>
+  <link rel="stylesheet" href="css/game.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three/three.module.js",
+        "three/addons/": "./lib/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="flash"></div>
+  <div id="vignette"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="panel">
+        <span class="label">分數</span><span id="score">0</span>
+      </div>
+      <div class="panel round" id="round"></div>
+      <div class="panel">
+        <span class="label">最高</span><span id="best">0</span>
+        <button id="btn-mute" title="靜音 (M)">🔊</button>
+      </div>
+    </div>
+    <div class="hud-bottom">
+      <div class="panel shells-panel"><span class="label">彈藥</span><div id="shells"></div></div>
+      <div class="panel tally-panel"><span class="label">命中</span><div id="tally"></div></div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+  <div id="crosshair"><span></span></div>
+
+  <section id="screen-title" class="screen">
+    <div class="card">
+      <p class="eyebrow">Autumn at the Lake</p>
+      <h1>湖畔獵鴨</h1>
+      <p class="lead">英格蘭湖區的秋日黃昏，綠頭鴨從蘆葦叢中振翅而起。</p>
+      <ul class="howto">
+        <li>移動滑鼠瞄準，點擊射擊（手機直接點擊）</li>
+        <li>每波三發子彈，每回合十隻鴨</li>
+        <li>命中數達標才能進入下一回合</li>
+        <li><kbd>P</kbd> 暫停　<kbd>M</kbd> 靜音</li>
+      </ul>
+      <button id="btn-start" class="btn">開始狩獵</button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen">
+    <div class="card">
+      <h2>暫停</h2>
+      <button id="btn-resume" class="btn">繼續</button>
+    </div>
+  </section>
+
+  <section id="screen-over" class="screen">
+    <div class="card">
+      <p class="eyebrow">日落了</p>
+      <h2>狩獵結束</h2>
+      <p class="final">分數 <strong id="final-score">0</strong></p>
+      <p class="sub">止步於第 <span id="final-round">1</span> 回合</p>
+      <p id="new-best" class="new-best" hidden>新紀錄！</p>
+      <button id="btn-restart" class="btn">再來一次</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+:root {
+  --ink: #2b2118;
+  --paper: rgba(250, 240, 224, 0.9);
+  --rust: #b5562a;
+  --gold: #e0b84a;
+  --moss: #4f6a3e;
+  --font: "Iowan Old Style", "Palatino Linotype", "Noto Serif TC", "Songti TC", serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #d9c2a8; font-family: var(--font); color: var(--ink); }
+body { cursor: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+canvas#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+#vignette {
+  position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40, 20, 5, 0.35) 100%);
+}
+#flash {
+  position: fixed; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 100%, rgba(255, 220, 160, 0.55), transparent 60%);
+}
+#flash.on { animation: flash 0.18s ease-out; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* 準星 */
+#crosshair {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 30;
+  transform: translate(50vw, 50vh);
+}
+#crosshair span {
+  position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid rgba(255, 250, 240, 0.95);
+  box-shadow: 0 0 0 1px rgba(40, 20, 10, 0.5), inset 0 0 0 1px rgba(40, 20, 10, 0.4);
+}
+#crosshair span::before, #crosshair span::after {
+  content: ""; position: absolute; background: rgba(255, 250, 240, 0.95);
+  box-shadow: 0 0 0 1px rgba(40, 20, 10, 0.45);
+}
+#crosshair span::before { left: 50%; top: -10px; bottom: -10px; width: 2px; margin-left: -1px;
+  -webkit-mask: linear-gradient(#000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); mask: linear-gradient(#000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); }
+#crosshair span::after { top: 50%; left: -10px; right: -10px; height: 2px; margin-top: -1px;
+  -webkit-mask: linear-gradient(90deg, #000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); mask: linear-gradient(90deg, #000 0 14px, transparent 14px calc(100% - 14px), #000 calc(100% - 14px)); }
+#crosshair.off { visibility: hidden; }
+#crosshair.kick span { animation: kick 0.2s ease-out; }
+#crosshair.hit span { border-color: var(--gold); animation: hit 0.35s ease-out; }
+@keyframes kick { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes hit { 0% { transform: scale(1.5) rotate(45deg); } 100% { transform: scale(1) rotate(0); } }
+@media (pointer: coarse) { #crosshair { display: none; } }
+
+/* HUD */
+#hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; z-index: 10; }
+#hud.visible { opacity: 1; }
+.hud-top, .hud-bottom { position: absolute; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hud-top { top: 14px; }
+.hud-bottom { bottom: 16px; }
+.panel {
+  background: var(--paper); border-radius: 10px; padding: 8px 14px;
+  box-shadow: 0 4px 14px rgba(40, 20, 5, 0.25); display: flex; align-items: center; gap: 10px;
+  font-variant-numeric: tabular-nums; font-size: 18px;
+}
+.panel .label { font-size: 12px; letter-spacing: 0.15em; color: #7a5a3a; }
+.round { font-size: 16px; }
+#btn-mute { pointer-events: auto; cursor: pointer; border: 0; background: none; font-size: 18px; padding: 0 0 0 6px; }
+
+#shells { display: flex; gap: 6px; }
+.shell {
+  width: 12px; height: 28px; border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(to bottom, #c23b2a 0 70%, #c9a24a 70% 100%);
+  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.2); transition: opacity 0.2s, transform 0.2s;
+}
+.shell.spent { opacity: 0.18; transform: translateY(3px); }
+
+#tally { display: flex; gap: 6px; }
+.mark {
+  width: 16px; height: 16px; border-radius: 50%; background: #e8dccb; border: 2px solid #b9a68a; position: relative;
+}
+.mark.need::after { content: ""; position: absolute; right: -5px; top: -6px; bottom: -6px; width: 2px; background: var(--rust); }
+.mark[data-state="active"] { animation: blink 0.6s infinite alternate; border-color: var(--rust); }
+.mark[data-state="hit"] { background: var(--moss); border-color: #2f4a35; }
+.mark[data-state="miss"] { background: #6b5a4a; border-color: #4a3d30; opacity: 0.6; }
+@keyframes blink { to { background: #f3c99a; } }
+
+/* 中央訊息 */
+#banner {
+  position: fixed; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(0.9); opacity: 0;
+  font-size: 34px; color: #fff8ec; letter-spacing: 0.08em; text-shadow: 0 2px 12px rgba(60, 25, 5, 0.7);
+  transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 20; white-space: nowrap;
+}
+#banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#banner.big { font-size: 52px; }
+
+/* 畫面 */
+.screen {
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 40;
+  background: rgba(60, 35, 15, 0.25); opacity: 0; pointer-events: none; transition: opacity 0.4s;
+}
+.screen.visible { opacity: 1; pointer-events: auto; cursor: default; }
+.card {
+  background: var(--paper); border-radius: 16px; padding: 32px 40px; max-width: min(460px, 90vw); text-align: center;
+  box-shadow: 0 20px 60px rgba(40, 20, 5, 0.4); backdrop-filter: blur(6px);
+}
+.eyebrow { margin: 0; letter-spacing: 0.25em; text-transform: uppercase; font-size: 12px; color: var(--rust); }
+h1 { font-size: 52px; margin: 6px 0 8px; letter-spacing: 0.1em; }
+h2 { font-size: 34px; margin: 6px 0 14px; }
+.lead { margin: 0 0 18px; color: #5a4430; }
+.howto { text-align: left; margin: 0 0 22px; padding-left: 20px; line-height: 1.8; color: #4a3828; font-size: 15px; }
+kbd { font-family: inherit; background: #fff; border: 1px solid #c9b59a; border-radius: 4px; padding: 0 6px; }
+.final { font-size: 20px; margin: 0; }
+.final strong { font-size: 40px; color: var(--rust); display: block; }
+.sub { color: #6a5440; }
+.new-best { color: var(--moss); font-weight: bold; letter-spacing: 0.1em; }
+.btn {
+  font-family: inherit; font-size: 20px; letter-spacing: 0.15em; cursor: pointer;
+  background: var(--rust); color: #fff8ec; border: 0; border-radius: 999px; padding: 12px 34px;
+  box-shadow: 0 6px 16px rgba(120, 50, 20, 0.4); transition: transform 0.15s, background 0.15s;
+}
+.btn:hover { transform: translateY(-2px); background: #c8642a; }
+
+@media (max-width: 640px) {
+  .panel { font-size: 15px; padding: 6px 10px; }
+  .round { display: none; }
+  .mark { width: 12px; height: 12px; }
+  #tally { gap: 4px; }
+  h1 { font-size: 40px; }
+  #banner.big { font-size: 36px; }
+}
