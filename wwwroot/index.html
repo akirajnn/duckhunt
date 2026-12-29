@@ -31,7 +31,14 @@
       </div>
     </div>
     <div class="hud-bottom">
-      <div class="panel shells-panel"><span class="label">彈藥</span><div id="shells"></div></div>
+      <div class="panel weapon-panel">
+        <div id="weapon-slots"></div>
+        <div id="ammo-panel" title="右鍵換彈">
+          <div class="ammo-head"><span id="weapon-name"></span><span id="ammo-count"></span></div>
+          <div id="ammo-icons"></div>
+          <div id="ammo-hint"></div>
+        </div>
+      </div>
       <div class="panel tally-panel"><span class="label">命中</span><div id="tally"></div></div>
     </div>
   </div>
@@ -45,9 +52,10 @@
       <h1>湖畔獵鴨</h1>
       <p class="lead">英格蘭湖區的秋日黃昏，綠頭鴨從蘆葦叢中振翅而起。</p>
       <ul class="howto">
-        <li>移動滑鼠瞄準，點擊射擊（手機直接點擊）</li>
-        <li>每波三發子彈，每回合十隻鴨</li>
-        <li>命中數達標才能進入下一回合</li>
+        <li>移動滑鼠瞄準，左鍵射擊；<b>右鍵換彈</b>（或 <kbd>R</kbd>）</li>
+        <li><kbd>1</kbd>–<kbd>4</kbd> 或滾輪切換：雙管、左輪、霰彈、湯普生</li>
+        <li>準度越高的槍分數倍率越高；湯普生可按住連發</li>
+        <li>每回合十隻鴨，命中數達標才能晉級</li>
         <li><kbd>P</kbd> 暫停　<kbd>M</kbd> 靜音</li>
       </ul>
       <button id="btn-start" class="btn">開始狩獵</button>

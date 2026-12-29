@@ -28,6 +28,13 @@ export function createAudio() {
     return buf;
   }
 
+  const noiseCache = new Map();
+  function cachedNoise(seconds) {
+    const key = seconds.toFixed(2);
+    if (!noiseCache.has(key)) noiseCache.set(key, noiseBuffer(seconds));
+    return noiseCache.get(key);
+  }
+
   function env(gainNode, t, attack, peak, decay) {
     gainNode.gain.setValueAtTime(0.0001, t);
     gainNode.gain.exponentialRampToValueAtTime(peak, t + attack);
@@ -57,28 +64,65 @@ export function createAudio() {
       return muted;
     },
 
-    // 霰彈槍：白噪音爆裂 + 低頻衝擊 + 湖面回音
-    shot() {
+    // 各武器槍聲：白噪音爆裂 + 低頻衝擊 + 湖面回音，參數依槍種調整
+    gunshot(kind) {
       if (!ensure()) return;
+      const P = {
+        double: { dur: 0.6, lp: [5000, 280], decay: 0.48, thump: 115, vol: 1.0, echo: 0.28 },
+        revolver: { dur: 0.35, lp: [8000, 900], decay: 0.26, thump: 190, vol: 0.85, echo: 0.22 },
+        shotgun: { dur: 0.6, lp: [4500, 240], decay: 0.52, thump: 100, vol: 1.0, echo: 0.3 },
+        thompson: { dur: 0.16, lp: [6500, 1300], decay: 0.1, thump: 160, vol: 0.5, echo: 0.1 },
+      }[kind] || {};
       const t = ctx.currentTime;
       const src = ctx.createBufferSource();
-      src.buffer = noiseBuffer(0.6);
+      src.buffer = cachedNoise(P.dur);
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(5000, t);
-      lp.frequency.exponentialRampToValueAtTime(300, t + 0.4);
+      lp.frequency.setValueAtTime(P.lp[0], t);
+      lp.frequency.exponentialRampToValueAtTime(P.lp[1], t + P.decay * 0.85);
       const g = ctx.createGain();
-      env(g, t, 0.002, 1.0, 0.45);
+      env(g, t, 0.002, P.vol, P.decay);
       const delay = ctx.createDelay();
       delay.delayTime.value = 0.28;
       const fb = ctx.createGain();
-      fb.gain.value = 0.25;
+      fb.gain.value = P.echo;
       src.connect(lp).connect(g);
       g.connect(master);
       g.connect(delay).connect(fb).connect(delay);
       fb.connect(master);
       src.start(t);
-      tone('sine', 120, t, 0.25, 0.9, 40);
+      tone('sine', P.thump, t, P.decay * 0.55, P.vol * 0.9, 40);
+    },
+
+    // 機械聲：開槍機、塞彈、泵動、彈匣、空膛
+    mech(kind) {
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const tick = (at, f, vol, dur = 0.025) => tone('square', f, t + at, dur, vol, f * 0.6);
+      const rattle = (at, dur, freq, vol) => {
+        const src = ctx.createBufferSource();
+        src.buffer = cachedNoise(dur);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = freq;
+        bp.Q.value = 2;
+        const g = ctx.createGain();
+        env(g, t + at, 0.005, vol, dur);
+        src.connect(bp).connect(g).connect(master);
+        src.start(t + at);
+      };
+      switch (kind) {
+        case 'dry': tick(0, 2400, 0.07, 0.015); break;
+        case 'open': tick(0, 900, 0.12); rattle(0.01, 0.08, 1500, 0.12); break;
+        case 'close': tick(0, 1300, 0.14); tick(0.03, 700, 0.1); break;
+        case 'shell': rattle(0, 0.06, 2600, 0.1); tick(0.04, 1800, 0.06); break;
+        case 'spin': for (let i = 0; i < 9; i++) tick(i * 0.045, 3200 - i * 120, 0.035, 0.012); break;
+        case 'pump': rattle(0, 0.09, 1200, 0.18); tick(0.02, 600, 0.12); rattle(0.14, 0.08, 1500, 0.16); tick(0.17, 900, 0.12); break;
+        case 'magout': tick(0, 1100, 0.1); rattle(0.02, 0.12, 900, 0.1); break;
+        case 'magin': tick(0, 700, 0.16); rattle(0, 0.06, 1800, 0.1); break;
+        case 'bolt': rattle(0, 0.07, 2000, 0.14); tick(0.09, 1400, 0.14); break;
+        case 'swap': rattle(0, 0.12, 700, 0.08); break;
+      }
     },
 
     // 鴨叫：鋸齒波通過帶通濾波，快速兩聲
@@ -116,13 +160,6 @@ export function createAudio() {
       env(g, t, 0.01, 0.35, 0.6);
       src.connect(bp).connect(g).connect(master);
       src.start(t);
-    },
-
-    click() {
-      if (!ctx) return;
-      const t = ctx.currentTime;
-      tone('square', 1800, t, 0.03, 0.08);
-      tone('square', 1200, t + 0.08, 0.03, 0.06);
     },
 
     // 原創的簡短旋律提示

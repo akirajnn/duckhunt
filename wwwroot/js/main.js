@@ -24,7 +24,8 @@ renderer.shadowMap.enabled = !lowQuality;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(WORLD.camera.fov, 1, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(WORLD.camera.fov, 1, 0.05, 2000);
+scene.add(camera); // 第一人稱槍枝掛在鏡頭底下
 const camBase = new THREE.Vector3(...WORLD.camera.pos);
 const camTarget = new THREE.Vector3(...WORLD.camera.target);
 camera.position.copy(camBase);
@@ -51,13 +52,15 @@ if (new URLSearchParams(location.search).has('photo')) {
   hud.show(null);
   hud.el.hud.classList.remove('visible');
   hud.el.crosshair.hidden = true;
+  shooter.arsenal.root.visible = false;
 }
 
 // ?debug：開放給自動化測試檢查狀態
-if (new URLSearchParams(location.search).has('debug')) window.__game = { game, camera };
+if (new URLSearchParams(location.search).has('debug')) window.__game = { game, camera, shooter };
 
-document.getElementById('btn-start').addEventListener('click', () => game.start());
-document.getElementById('btn-restart').addEventListener('click', () => game.start());
+const startGame = () => { shooter.reset(); game.start(); };
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-restart').addEventListener('click', startGame);
 document.getElementById('btn-resume').addEventListener('click', () => game.togglePause());
 document.getElementById('btn-mute').addEventListener('click', (e) => { e.stopPropagation(); hud.setMuted(audio.toggleMute()); });
 document.addEventListener('visibilitychange', () => {

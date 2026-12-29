@@ -108,9 +108,8 @@ export class Duck {
   get alive() { return this.state === 'flying'; }
 
   // 射線與鴨子的近似碰撞球
-  hitTest(ray) {
+  hitTest(ray, r = 1.6) {
     if (this.state !== 'flying' && this.state !== 'escaping') return false;
-    const r = 1.6;
     return ray.distanceSqToPoint(this.pos) < r * r;
   }
 

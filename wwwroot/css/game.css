@@ -63,13 +63,36 @@ canvas#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: 
 .round { font-size: 16px; }
 #btn-mute { pointer-events: auto; cursor: pointer; border: 0; background: none; font-size: 18px; padding: 0 0 0 6px; }
 
-#shells { display: flex; gap: 6px; }
-.shell {
-  width: 12px; height: 28px; border-radius: 3px 3px 2px 2px;
-  background: linear-gradient(to bottom, #c23b2a 0 70%, #c9a24a 70% 100%);
-  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.2); transition: opacity 0.2s, transform 0.2s;
+/* 武器與彈藥 */
+.weapon-panel { align-items: stretch; gap: 14px; pointer-events: auto; }
+#weapon-slots { display: flex; flex-direction: column; gap: 3px; }
+#weapon-slots button {
+  font-family: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 0; border-radius: 6px;
+  padding: 2px 8px 2px 4px; text-align: left; display: flex; align-items: center; gap: 6px; cursor: pointer; opacity: 0.55;
 }
-.shell.spent { opacity: 0.18; transform: translateY(3px); }
+#weapon-slots button kbd { font-size: 11px; padding: 0 4px; }
+#weapon-slots button small { margin-left: auto; padding-left: 8px; color: #7a5a3a; font-size: 11px; }
+#weapon-slots button.active { opacity: 1; background: rgba(181, 86, 42, 0.15); font-weight: bold; }
+#ammo-panel { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 150px; cursor: pointer; }
+.ammo-head { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+#ammo-count { font-variant-numeric: tabular-nums; color: #7a5a3a; }
+#ammo-icons { display: flex; gap: 5px; align-items: flex-end; min-height: 28px; }
+#ammo-icons i { transition: opacity 0.2s, transform 0.2s; }
+#ammo-icons i.spent { opacity: 0.15; transform: translateY(3px); }
+.style-shell i {
+  width: 12px; height: 28px; border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(to bottom, #c23b2a 0 70%, #c9a24a 70% 100%); box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.2);
+}
+.style-bullet i {
+  width: 8px; height: 22px; border-radius: 4px 4px 1px 1px;
+  background: linear-gradient(to bottom, #8a6a3a 0 35%, #d8b04a 35% 100%); box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.2);
+}
+.style-bar .bar { display: block; width: 150px; height: 12px; border-radius: 6px; background: #e0d2bf; overflow: hidden; }
+.style-bar .bar span { display: block; height: 100%; background: linear-gradient(90deg, #c9a24a, #e0b84a); transition: width 0.08s; }
+#ammo-hint { font-size: 12px; min-height: 14px; color: var(--rust); letter-spacing: 0.08em; }
+#ammo-panel.reloading #ammo-icons { animation: pulse 0.5s infinite alternate; }
+#ammo-panel.empty #ammo-hint { animation: pulse 0.6s infinite alternate; }
+@keyframes pulse { to { opacity: 0.4; } }
 
 #tally { display: flex; gap: 6px; }
 .mark {
@@ -119,6 +142,9 @@ kbd { font-family: inherit; background: #fff; border: 1px solid #c9b59a; border-
 
 @media (max-width: 640px) {
   .panel { font-size: 15px; padding: 6px 10px; }
+  .hud-bottom { flex-direction: column-reverse; align-items: stretch; }
+  #weapon-slots { flex-direction: row; flex-wrap: wrap; }
+  #weapon-slots button small { display: none; }
   .round { display: none; }
   .mark { width: 12px; height: 12px; }
   #tally { gap: 4px; }

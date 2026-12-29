@@ -5,29 +5,73 @@ const $ = (id) => document.getElementById(id);
 export function createHud() {
   const el = {
     score: $('score'), best: $('best'), round: $('round'),
-    shells: $('shells'), tally: $('tally'), banner: $('banner'),
+    tally: $('tally'), banner: $('banner'),
     flash: $('flash'), crosshair: $('crosshair'),
     title: $('screen-title'), pause: $('screen-pause'), over: $('screen-over'),
     finalScore: $('final-score'), finalRound: $('final-round'), newBest: $('new-best'),
     hud: $('hud'), mute: $('btn-mute'),
+    slots: $('weapon-slots'), ammoPanel: $('ammo-panel'), weaponName: $('weapon-name'),
+    ammoIcons: $('ammo-icons'), ammoCount: $('ammo-count'), ammoHint: $('ammo-hint'),
   };
 
-  for (let i = 0; i < GAME.shotsPerWave; i++) el.shells.appendChild(Object.assign(document.createElement('i'), { className: 'shell' }));
   for (let i = 0; i < GAME.ducksPerRound; i++) el.tally.appendChild(Object.assign(document.createElement('i'), { className: 'mark' }));
 
   let bannerTimer = 0;
+  let selectHandler = () => {};
+  let reloadHandler = () => {};
+  let iconWeapon = null;
   const fmt = (n) => n.toLocaleString('en-GB');
+
+  el.slots.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest('button[data-i]');
+    if (b) { e.stopPropagation(); selectHandler(Number(b.dataset.i)); }
+  });
+  el.ammoPanel.addEventListener('pointerdown', (e) => { e.stopPropagation(); reloadHandler(); });
 
   return {
     el,
+    onSelectWeapon(fn) { selectHandler = fn; },
+    onReload(fn) { reloadHandler = fn; },
     setScore(n) { el.score.textContent = fmt(n); },
     setBest(n) { el.best.textContent = fmt(n); },
     setRound(n, need) { el.round.textContent = `第 ${n} 回合 · 需命中 ${need}`; el.tally.dataset.need = need; this.setNeed(need); },
     setNeed(need) {
       [...el.tally.children].forEach((m, i) => m.classList.toggle('need', i === need - 1));
     },
-    setShells(n) {
-      [...el.shells.children].forEach((s, i) => s.classList.toggle('spent', i >= n));
+    setWeapon(list, index) {
+      if (!el.slots.children.length) {
+        list.forEach((w, i) => {
+          const b = document.createElement('button');
+          b.dataset.i = i;
+          b.innerHTML = `<kbd>${i + 1}</kbd>${w.short}<small>×${w.scoreMult}</small>`;
+          el.slots.appendChild(b);
+        });
+      }
+      [...el.slots.children].forEach((b, i) => b.classList.toggle('active', i === index));
+    },
+    // 彈藥欄：少量彈藥用圖示，衝鋒槍用彈匣條
+    setAmmo(weapon, n, reloading) {
+      el.weaponName.textContent = weapon.name;
+      if (iconWeapon !== weapon) {
+        iconWeapon = weapon;
+        el.ammoIcons.className = `style-${weapon.ammoStyle}`;
+        el.ammoIcons.innerHTML = weapon.ammoStyle === 'bar'
+          ? '<span class="bar"><span></span></span>'
+          : Array.from({ length: weapon.capacity }, () => '<i></i>').join('');
+      }
+      if (weapon.ammoStyle === 'bar') {
+        el.ammoIcons.querySelector('.bar span').style.width = `${(n / weapon.capacity) * 100}%`;
+      } else {
+        [...el.ammoIcons.children].forEach((s, i) => s.classList.toggle('spent', i >= n));
+      }
+      el.ammoCount.textContent = `${n} / ${weapon.capacity}`;
+      el.ammoPanel.classList.toggle('reloading', reloading);
+      el.ammoPanel.classList.toggle('empty', n === 0 && !reloading);
+      if (reloading) el.ammoHint.textContent = '換彈中…';
+      else if (el.ammoHint.textContent === '換彈中…') el.ammoHint.textContent = '';
+    },
+    ammoHint(text) {
+      if (!el.ammoPanel.classList.contains('reloading')) el.ammoHint.textContent = text;
     },
     // states: array of 'pending' | 'active' | 'hit' | 'miss'
     setTally(states) {
@@ -39,10 +83,12 @@ export function createHud() {
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => { el.banner.className = ''; }, seconds * 1000);
     },
-    muzzleFlash() {
-      el.flash.classList.remove('on');
-      void el.flash.offsetWidth;
-      el.flash.classList.add('on');
+    muzzleFlash(weapon) {
+      if (!weapon?.auto) {
+        el.flash.classList.remove('on');
+        void el.flash.offsetWidth;
+        el.flash.classList.add('on');
+      }
       el.crosshair.classList.remove('kick');
       void el.crosshair.offsetWidth;
       el.crosshair.classList.add('kick');

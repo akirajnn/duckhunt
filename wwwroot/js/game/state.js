@@ -33,7 +33,6 @@ export class Game {
     this.need = GAME.passThreshold(this.round);
     this.hud.setRound(this.round, this.need);
     this.hud.setTally(this.tally);
-    this.hud.setShells(GAME.shotsPerWave);
     this.hud.banner(`第 ${this.round} 回合`, 2, 'big');
     this.audio.jingle('start');
     this.setState('intro', 2.2);
@@ -55,10 +54,7 @@ export class Game {
       this.wave.push(d);
       this.ducks.push(d);
     }
-    this.shots = GAME.shotsPerWave;
-    this.hud.setShells(this.shots);
     this.hud.setTally(this.tally);
-    this.audio.click();
     this.setState('wave', GAME.waveTimeout(this.round));
   }
 
@@ -108,16 +104,12 @@ export class Game {
     this.hud.setScore(this.score);
   }
 
-  // ray：世界座標射線；回傳是否命中
-  shoot(ray) {
-    if (this.paused || this.state !== 'wave' || this.shots <= 0) return false;
-    this.shots--;
-    this.hud.setShells(this.shots);
-    this.audio.shot();
-    this.hud.muzzleFlash();
+  // ray：世界座標射線；weapon 決定命中範圍與分數倍率；回傳是否命中
+  shoot(ray, weapon) {
+    if (this.paused || this.state !== 'wave') return false;
 
     const target = this.wave
-      .filter((d) => d.alive && d.hitTest(ray))
+      .filter((d) => d.alive && d.hitTest(ray, weapon.hitRadius))
       .sort((a, b) => a.pos.distanceToSquared(ray.origin) - b.pos.distanceToSquared(ray.origin))[0];
     if (target) {
       target.shoot();
@@ -125,14 +117,13 @@ export class Game {
       this.tally[target.tallyIndex] = 'hit';
       this.hud.setTally(this.tally);
       this.hud.hitMarker();
-      this.addScore(GAME.baseScore * this.round + this.combo * GAME.comboBonus);
+      this.addScore(Math.round((GAME.baseScore * this.round + this.combo * GAME.comboBonus) * weapon.scoreMult));
       this.combo++;
     } else {
       this.combo = 0;
     }
 
     if (this.wave.every((d) => !d.alive)) this.endWave();
-    else if (this.shots === 0) this.endWave();
     return !!target;
   }
 

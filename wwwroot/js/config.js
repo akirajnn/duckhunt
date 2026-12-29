@@ -37,7 +37,6 @@ export const WORLD = {
 
 export const GAME = {
   ducksPerRound: 10,
-  shotsPerWave: 3,
   baseScore: 500,
   comboBonus: 100,
   // 回合 n 需命中數
