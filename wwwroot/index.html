@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>湖畔獵鴨 · Autumn at the Lake</title>
+  <title data-i18n="page.title">湖畔獵鴨 · Autumn at the Lake</title>
   <link rel="stylesheet" href="css/game.css">
   <script type="importmap">
     {
@@ -22,24 +22,24 @@
   <div id="hud">
     <div class="hud-top">
       <div class="panel">
-        <span class="label">分數</span><span id="score">0</span>
+        <span data-i18n="hud.score" class="label">分數</span><span id="score">0</span>
       </div>
       <div class="panel round" id="round"></div>
       <div class="panel">
-        <span class="label">最高</span><span id="best">0</span>
-        <button id="btn-mute" title="靜音 (M)">🔊</button>
+        <span data-i18n="hud.best" class="label">最高</span><span id="best">0</span>
+        <button id="btn-mute" title="靜音 (M)" data-i18n-title="hud.mute">🔊</button>
       </div>
     </div>
     <div class="hud-bottom">
       <div class="panel weapon-panel">
         <div id="weapon-slots"></div>
-        <div id="ammo-panel" title="右鍵換彈">
+        <div id="ammo-panel" title="右鍵換彈" data-i18n-title="hud.reloadHint">
           <div class="ammo-head"><span id="weapon-name"></span><span id="ammo-count"></span></div>
           <div id="ammo-icons"></div>
           <div id="ammo-hint"></div>
         </div>
       </div>
-      <div class="panel tally-panel"><span class="label">命中</span><div id="tally"></div></div>
+      <div class="panel tally-panel"><span data-i18n="hud.hits" class="label">命中</span><div id="tally"></div></div>
     </div>
   </div>
 
@@ -50,35 +50,38 @@
   <section id="screen-title" class="screen">
     <div class="card">
       <p class="eyebrow">Autumn at the Lake</p>
-      <h1>湖畔獵鴨</h1>
-      <p class="lead">英格蘭湖區的秋日黃昏，綠頭鴨從蘆葦叢中振翅而起。</p>
+      <h1 data-i18n="title.heading">湖畔獵鴨</h1>
+      <p data-i18n="title.lead" class="lead">英格蘭湖區的秋日黃昏，綠頭鴨從蘆葦叢中振翅而起。</p>
       <ul class="howto">
-        <li>移動滑鼠瞄準，左鍵射擊／投擲；<b>右鍵換彈</b>（或 <kbd>R</kbd>）</li>
-        <li><kbd>1</kbd>–<kbd>8</kbd> 或滾輪切換：雙管、左輪、霰彈、湯普生、巴雷特、苦無、飛鏢、石頭</li>
-        <li>巴雷特可貫穿多隻鴨，按住 <kbd>Shift</kbd> 或滑鼠中鍵開 4× 瞄準鏡</li>
-        <li>苦無、飛鏢、石頭會飛行，要抓提前量，分數倍率也最高</li>
-        <li>每回合十隻鴨，命中數達標才能晉級</li>
-        <li><kbd>P</kbd> 暫停　<kbd>M</kbd> 靜音</li>
+        <li data-i18n="title.aim">移動滑鼠瞄準，左鍵射擊／投擲；<b>右鍵換彈</b>（或 <kbd>R</kbd>）</li>
+        <li data-i18n="title.weapons"><kbd>1</kbd>–<kbd>8</kbd> 或滾輪切換：雙管、左輪、霰彈、湯普生、巴雷特、苦無、飛鏢、石頭</li>
+        <li data-i18n="title.barrett">巴雷特可貫穿多隻鴨，按住 <kbd>Shift</kbd> 或滑鼠中鍵開 4× 瞄準鏡</li>
+        <li data-i18n="title.throwables">苦無、飛鏢、石頭會飛行，要抓提前量，分數倍率也最高</li>
+        <li data-i18n="title.rounds">每回合十隻鴨，命中數達標才能晉級</li>
+        <li data-i18n="title.keys"><kbd>P</kbd> 暫停　<kbd>M</kbd> 靜音</li>
       </ul>
-      <button id="btn-start" class="btn">開始狩獵</button>
+      <button data-i18n="title.start" id="btn-start" class="btn">開始狩獵</button>
+      <p class="sub" style="margin: 14px 0 0; font-size: 13px"><span data-i18n="title.author">獵鴨遊戲愛好者，我是 akirajnn，歡迎交流</span><br>
+        <a href="mailto:akirajnn@gmail.com" style="color: var(--rust); -webkit-user-select: text; user-select: text">akirajnn@gmail.com</a>
+      </p>
     </div>
   </section>
 
   <section id="screen-pause" class="screen">
     <div class="card">
-      <h2>暫停</h2>
-      <button id="btn-resume" class="btn">繼續</button>
+      <h2 data-i18n="pause.heading">暫停</h2>
+      <button data-i18n="pause.resume" id="btn-resume" class="btn">繼續</button>
     </div>
   </section>
 
   <section id="screen-over" class="screen">
     <div class="card">
-      <p class="eyebrow">日落了</p>
-      <h2>狩獵結束</h2>
-      <p class="final">分數 <strong id="final-score">0</strong></p>
-      <p class="sub">止步於第 <span id="final-round">1</span> 回合</p>
-      <p id="new-best" class="new-best" hidden>新紀錄！</p>
-      <button id="btn-restart" class="btn">再來一次</button>
+      <p data-i18n="over.eyebrow" class="eyebrow">日落了</p>
+      <h2 data-i18n="over.heading">狩獵結束</h2>
+      <p class="final"><span data-i18n="over.score">分數</span> <strong id="final-score">0</strong></p>
+      <p data-i18n="over.round" class="sub">止步於第 <span id="final-round">1</span> 回合</p>
+      <p data-i18n="over.newBest" id="new-best" class="new-best" hidden>新紀錄！</p>
+      <button data-i18n="over.restart" id="btn-restart" class="btn">再來一次</button>
     </div>
   </section>
 

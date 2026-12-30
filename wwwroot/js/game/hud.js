@@ -1,9 +1,11 @@
 import { GAME } from '../config.js';
+import { t, translatePage } from '../i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const THREE_clamp = (v) => Math.min(Math.max(v, 0), 1);
 
 export function createHud() {
+  translatePage();
   const el = {
     score: $('score'), best: $('best'), round: $('round'),
     tally: $('tally'), banner: $('banner'),
@@ -35,7 +37,7 @@ export function createHud() {
     onReload(fn) { reloadHandler = fn; },
     setScore(n) { el.score.textContent = fmt(n); },
     setBest(n) { el.best.textContent = fmt(n); },
-    setRound(n, need) { el.round.textContent = `第 ${n} 回合 · 需命中 ${need}`; el.tally.dataset.need = need; this.setNeed(need); },
+    setRound(n, need) { el.round.textContent = t('hud.round', { n, need }); el.tally.dataset.need = need; this.setNeed(need); },
     setNeed(need) {
       [...el.tally.children].forEach((m, i) => m.classList.toggle('need', i === need - 1));
     },
@@ -68,8 +70,8 @@ export function createHud() {
       el.ammoCount.textContent = `${n} / ${weapon.capacity}`;
       el.ammoPanel.classList.toggle('reloading', reloading);
       el.ammoPanel.classList.toggle('empty', n === 0 && !reloading);
-      if (reloading) el.ammoHint.textContent = '換彈中…';
-      else if (el.ammoHint.textContent === '換彈中…') el.ammoHint.textContent = '';
+      if (reloading) el.ammoHint.textContent = t('hud.reloading');
+      else if (el.ammoHint.textContent === t('hud.reloading')) el.ammoHint.textContent = '';
     },
     ammoHint(text) {
       if (!el.ammoPanel.classList.contains('reloading')) el.ammoHint.textContent = text;

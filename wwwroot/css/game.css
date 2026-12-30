@@ -161,10 +161,12 @@ canvas#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: 
 .screen.visible { opacity: 1; pointer-events: auto; cursor: default; }
 .card {
   background: var(--paper); border-radius: 16px; padding: 32px 40px; max-width: min(460px, 90vw); text-align: center;
+  max-height: 100dvh; overflow-y: auto; touch-action: pan-y;
   box-shadow: 0 20px 60px rgba(40, 20, 5, 0.4); backdrop-filter: blur(6px);
 }
 .eyebrow { margin: 0; letter-spacing: 0.25em; text-transform: uppercase; font-size: 12px; color: var(--rust); }
 h1 { font-size: 52px; margin: 6px 0 8px; letter-spacing: 0.1em; }
+html:lang(en) h1 { font-size: 34px; letter-spacing: 0.02em; }
 h2 { font-size: 34px; margin: 6px 0 14px; }
 .lead { margin: 0 0 18px; color: #5a4430; }
 .howto { text-align: left; margin: 0 0 22px; padding-left: 20px; line-height: 1.8; color: #4a3828; font-size: 15px; }
@@ -185,9 +187,16 @@ kbd { font-family: inherit; background: #fff; border: 1px solid #c9b59a; border-
   .hud-bottom { flex-direction: column-reverse; align-items: stretch; }
   #weapon-slots { flex-direction: row; flex-wrap: wrap; }
   #weapon-slots button small { display: none; }
+  #ammo-panel { flex: 1; min-width: 0; }
+  .ammo-head, #ammo-icons { flex-wrap: wrap; }
+  .ammo-head { gap: 0 12px; }
+  .style-bar .bar { width: 100%; }
   .round { display: none; }
   .mark { width: 12px; height: 12px; }
   #tally { gap: 4px; }
   h1 { font-size: 40px; }
+  html:lang(en) h1 { font-size: 28px; }
+  .card { padding: 20px 22px; }
+  .howto { font-size: 14px; line-height: 1.55; margin-bottom: 16px; }
   #banner.big { font-size: 36px; }
 }

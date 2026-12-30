@@ -1,4 +1,5 @@
 import { GAME } from '../config.js';
+import { t } from '../i18n.js';
 import { Duck } from './duck.js';
 import { loadBest, saveBest } from './storage.js';
 
@@ -33,7 +34,7 @@ export class Game {
     this.need = GAME.passThreshold(this.round);
     this.hud.setRound(this.round, this.need);
     this.hud.setTally(this.tally);
-    this.hud.banner(`第 ${this.round} 回合`, 2, 'big');
+    this.hud.banner(t('banner.round', { n: this.round }), 2, 'big');
     this.audio.jingle('start');
     this.setState('intro', 2.2);
   }
@@ -64,7 +65,7 @@ export class Game {
       if (d.alive) { d.escape(); escaped = true; }
       if (this.tally[d.tallyIndex] === 'active') this.tally[d.tallyIndex] = 'miss';
     }
-    if (escaped) this.hud.banner('飛走了！', 1.4);
+    if (escaped) this.hud.banner(t('banner.escaped'), 1.4);
     this.hud.setTally(this.tally);
     this.setState('waveEnd', escaped ? 2 : 1.4);
   }
@@ -75,10 +76,10 @@ export class Game {
       if (perfect) {
         const bonus = 10000 * this.round;
         this.addScore(bonus);
-        this.hud.banner(`完美！+${bonus.toLocaleString('en-GB')}`, 2.4, 'big');
+        this.hud.banner(t('banner.perfect', { bonus: bonus.toLocaleString('en-GB') }), 2.4, 'big');
         this.audio.jingle('perfect');
       } else {
-        this.hud.banner(`過關！ ${this.hits} / ${GAME.ducksPerRound}`, 2.2, 'big');
+        this.hud.banner(t('banner.pass', { hits: this.hits, total: GAME.ducksPerRound }), 2.2, 'big');
         this.audio.jingle('pass');
       }
       this.round++;
@@ -113,7 +114,7 @@ export class Game {
     if (!targets.length) { this.miss(); return false; }
     const hits = weapon.pierce ? targets : targets.slice(0, 1);
     for (const d of hits) this.hitDuck(d, weapon);
-    if (hits.length > 1) this.hud.banner(`貫穿 ×${hits.length}！`, 1.4, 'big');
+    if (hits.length > 1) this.hud.banner(t('banner.pierce', { n: hits.length }), 1.4, 'big');
     return true;
   }
 

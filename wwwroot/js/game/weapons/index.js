@@ -3,6 +3,7 @@ import { shotShell, cartridge, ease } from './common.js';
 import { buildDouble, buildRevolver, buildShotgun, buildThompson, buildBarrett } from './guns.js';
 import { buildKunai, buildShuriken, buildStone } from './throwables.js';
 import { createHand, placeHand } from './hands.js';
+import { t } from '../../i18n.js';
 
 // 第一人稱武器：low-poly 模型與雙手掛在鏡頭上，槍口跟著準星轉向，
 // 每把武器有自己的彈量、射速、命中範圍、分數倍率與換彈動畫。
@@ -10,21 +11,21 @@ import { createHand, placeHand } from './hands.js';
 
 export const WEAPONS = [
   {
-    id: 'double', name: '雙管獵槍', short: '雙管', build: buildDouble,
+    id: 'double', name: t('double.name'), short: t('double.short'), build: buildDouble,
     capacity: 2, auto: false, cooldown: 0.2, hitRadius: 2.3, spread: 0, scoreMult: 1,
     reloadTime: 1.6, pos: [0.27, -0.26, -0.72], kickBack: 0.09, kickRot: 0.32, camKick: 1, reloadRoll: -0.35,
     ammoStyle: 'shell',
     reloadEvents: [{ at: 0.12, sound: 'open' }, { at: 0.26, eject: 2, casing: 'shell' }, { at: 0.72, sound: 'shell' }, { at: 0.9, sound: 'close' }],
   },
   {
-    id: 'revolver', name: '左輪手槍', short: '左輪', build: buildRevolver,
+    id: 'revolver', name: t('revolver.name'), short: t('revolver.short'), build: buildRevolver,
     capacity: 6, auto: false, cooldown: 0.3, hitRadius: 1.35, spread: 0, scoreMult: 1.5,
     reloadTime: 2.0, pos: [0.18, -0.15, -0.5], kickBack: 0.05, kickRot: 0.55, camKick: 0.5, reloadRoll: 0.55,
     ammoStyle: 'bullet',
     reloadEvents: [{ at: 0.14, sound: 'open' }, { at: 0.26, eject: 6, casing: 'bullet' }, { at: 0.4, sound: 'spin' }, { at: 0.9, sound: 'close' }],
   },
   {
-    id: 'shotgun', name: '霰彈槍', short: '霰彈', build: buildShotgun,
+    id: 'shotgun', name: t('shotgun.name'), short: t('shotgun.short'), build: buildShotgun,
     capacity: 5, auto: false, cooldown: 0.75, hitRadius: 2.1, spread: 0, scoreMult: 0.8,
     reloadTime: 0.45, perShell: true, pos: [0.27, -0.26, -0.72], kickBack: 0.1, kickRot: 0.3, camKick: 1, reloadRoll: -0.5,
     ammoStyle: 'shell',
@@ -32,7 +33,7 @@ export const WEAPONS = [
     reloadEvents: [{ at: 0.55, sound: 'shell' }],
   },
   {
-    id: 'thompson', name: '湯普生衝鋒槍', short: '湯普生', build: buildThompson,
+    id: 'thompson', name: t('thompson.name'), short: t('thompson.short'), build: buildThompson,
     capacity: 30, auto: true, cooldown: 0.085, hitRadius: 1.15, spread: 0.014, scoreMult: 0.5,
     reloadTime: 2.2, pos: [0.25, -0.24, -0.66], kickBack: 0.025, kickRot: 0.07, camKick: 0.25, reloadRoll: 0.45,
     ammoStyle: 'bar',
@@ -40,7 +41,7 @@ export const WEAPONS = [
     reloadEvents: [{ at: 0.14, sound: 'magout' }, { at: 0.6, sound: 'magin' }, { at: 0.76, sound: 'bolt' }],
   },
   {
-    id: 'barrett', name: '巴雷特狙擊槍', short: '巴雷特', build: buildBarrett,
+    id: 'barrett', name: t('barrett.name'), short: t('barrett.short'), build: buildBarrett,
     capacity: 10, auto: false, cooldown: 0.7, hitRadius: 1.0, spread: 0, scoreMult: 1.2, pierce: true, scope: 4,
     reloadTime: 2.6, pos: [0.27, -0.25, -0.78], kickBack: 0.16, kickRot: 0.45, camKick: 2.2, reloadRoll: 0.4,
     ammoStyle: 'bullet',
@@ -48,7 +49,7 @@ export const WEAPONS = [
     reloadEvents: [{ at: 0.14, sound: 'magout' }, { at: 0.6, sound: 'magin' }, { at: 0.8, sound: 'bolt' }],
   },
   {
-    id: 'kunai', name: '忍者苦無', short: '苦無', build: buildKunai,
+    id: 'kunai', name: t('kunai.name'), short: t('kunai.short'), build: buildKunai,
     capacity: 5, auto: false, cooldown: 0.4, hitRadius: 1.7, spread: 0, scoreMult: 2,
     projectile: { kind: 'kunai', speed: 85, gravity: 4 },
     reloadTime: 1.2, pos: [0.17, -0.12, -0.52], kickBack: 0, kickRot: 0, camKick: 0.15, reloadRoll: 0,
@@ -56,7 +57,7 @@ export const WEAPONS = [
     reloadEvents: [{ at: 0.45, sound: 'draw' }],
   },
   {
-    id: 'shuriken', name: '十字飛鏢', short: '飛鏢', build: buildShuriken,
+    id: 'shuriken', name: t('shuriken.name'), short: t('shuriken.short'), build: buildShuriken,
     capacity: 8, auto: false, cooldown: 0.25, hitRadius: 1.8, spread: 0, scoreMult: 1.8,
     projectile: { kind: 'shuriken', speed: 80, gravity: 3 },
     reloadTime: 1.0, pos: [0.17, -0.12, -0.52], kickBack: 0, kickRot: 0, camKick: 0.1, reloadRoll: 0,
@@ -64,7 +65,7 @@ export const WEAPONS = [
     reloadEvents: [{ at: 0.45, sound: 'draw' }],
   },
   {
-    id: 'stone', name: '石頭', short: '石頭', build: buildStone,
+    id: 'stone', name: t('stone.name'), short: t('stone.short'), build: buildStone,
     capacity: 3, auto: false, cooldown: 0.55, hitRadius: 2.2, spread: 0, scoreMult: 3,
     projectile: { kind: 'stone', speed: 52, gravity: 14 },
     reloadTime: 0.9, pos: [0.17, -0.13, -0.52], kickBack: 0, kickRot: 0, camKick: 0.2, reloadRoll: 0,
@@ -175,7 +176,7 @@ export function createArsenal({ camera, audio, hud }) {
     }
     if (ammo[cur] <= 0) {
       audio.mech('dry');
-      hud.ammoHint('按右鍵換彈');
+      hud.ammoHint(t('hud.reloadHint'));
       cooldown = 0.25;
       queued = 0;
       return false;
@@ -204,7 +205,7 @@ export function createArsenal({ camera, audio, hud }) {
     } else {
       audio.gunshot(w.id);
     }
-    if (ammo[cur] === 0) hud.ammoHint('按右鍵換彈');
+    if (ammo[cur] === 0) hud.ammoHint(t('hud.reloadHint'));
     syncHud();
     onFire(w, from);
     return true;
@@ -278,7 +279,7 @@ export function createArsenal({ camera, audio, hud }) {
           attachHands();
           swap.swapped = true;
           cooldown = 0;
-          hud.ammoHint(ammo[cur] === 0 ? '按右鍵換彈' : '');
+          hud.ammoHint(ammo[cur] === 0 ? t('hud.reloadHint') : '');
           syncHud();
         }
         drop = swap.t < 0.18 ? ease(swap.t / 0.18) : 1 - ease(Math.min((swap.t - 0.18) / 0.2, 1));
@@ -299,10 +300,10 @@ export function createArsenal({ camera, audio, hud }) {
       const aim = tmpV.set(ndc.x * tanY * camera.aspect, ndc.y * tanY, -1).multiplyScalar(30);
       tilt += ((reload ? 1 : 0) - tilt) * Math.min(dt * 10, 1);
       kick *= Math.exp(-dt * (ww.auto ? 22 : 9));
-      const t = performance.now() / 1000;
+      const time = performance.now() / 1000;
       pose.pos.set(...ww.pos);
-      pose.pos.x += ndc.x * 0.08 + Math.sin(t * 1.1) * 0.003 - tilt * 0.04;
-      pose.pos.y += ndc.y * 0.05 + Math.sin(t * 2.2) * 0.003 - tilt * 0.03 - drop * 0.35;
+      pose.pos.x += ndc.x * 0.08 + Math.sin(time * 1.1) * 0.003 - tilt * 0.04;
+      pose.pos.y += ndc.y * 0.05 + Math.sin(time * 2.2) * 0.003 - tilt * 0.03 - drop * 0.35;
       pose.pos.z += kick * ww.kickBack;
       // 開鏡：槍舉到畫面中央貼近眼睛，接著由瞄準鏡畫面取代
       if (scopeK > 0) {
