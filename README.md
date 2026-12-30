@@ -5,6 +5,8 @@
 
 所有模型、音效皆以程式即時生成，沒有外部美術或音訊檔；不需要 Node/npm。
 
+**▶ 線上試玩：<https://akirajnn.github.io/duckhunt/>**
+
 ![英國湖區秋日湖景](docs/screenshots/01-scenery.jpg)
 
 ## 截圖
@@ -28,6 +30,7 @@ dotnet run
 
 網址參數：
 
+- `?lang=zh`／`?lang=en`：指定介面語言；未指定時依瀏覽器語言自動選擇，非中文或英文則顯示英文
 - `?photo`：隱藏介面，只欣賞風景
 - `?low`：低畫質（關閉陰影與抗鋸齒，像素比 1），適合較弱的裝置
 - `?debug`：在 `window.__game` 暴露遊戲狀態，供自動化測試使用
